@@ -33,7 +33,7 @@
 
 **Installation:**
 ```bash
-git clone https://github.com/YOUR_GITHUB_USERNAME/restaurant-order-php.git
+git clone https://github.com/littlenewprogrammer123/restaurant-order-php.git
 cd restaurant-order-php
 composer install
 cp .env.example .env
@@ -97,6 +97,9 @@ After running the server (`php spark serve`):
 - Use +/− buttons to change quantity
 - Totals update live with 12.5% tax shown separately
 
+**Cart UI Screenshot:**
+![Cart UI Mockup](cart_screenshot.png)
+
 **Tax Calculation:**
 Prices are tax-inclusive. Tax is extracted using:
 `tax = total × (12.5 / 112.5)`
@@ -112,4 +115,4 @@ Prices are tax-inclusive. Tax is extracted using:
 AI coding assistance was used for boilerplate generation (migrations, seeders, model scaffolding). All business logic (split payment handling, balance calculation, tax extraction, refund exclusion) was written and verified manually. The DB schema design and data analysis findings are original work.
 
 ---
-**GitHub:** https://github.com/YOUR_GITHUB_USERNAME/restaurant-order-php
+**GitHub:** https://github.com/littlenewprogrammer123/restaurant-order-php
