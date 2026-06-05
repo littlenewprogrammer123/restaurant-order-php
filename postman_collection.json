@@ -1,0 +1,139 @@
+{
+	"info": {
+		"_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+		"name": "Restaurant Order Management API",
+		"description": "API collection for the Restaurant Order Management System built with CodeIgniter 4. Includes endpoints for listing all orders and retrieving specific orders by ID.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "GET All Orders",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:8080/api/orders",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"orders"
+					]
+				},
+				"description": "Retrieves all orders with their associated items, payment details, and balance information."
+			},
+			"response": []
+		},
+		{
+			"name": "GET Single Order (Order 10)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:8080/api/orders?order_id=10",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"orders"
+					],
+					"query": [
+						{
+							"key": "order_id",
+							"value": "10",
+							"description": "Filter by specific order ID"
+						}
+					]
+				},
+				"description": "Retrieves a single completed order (Order 10) with items, payments, and balance details."
+			},
+			"response": []
+		},
+		{
+			"name": "GET Split Payment Order (Order 11)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:8080/api/orders?order_id=11",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"orders"
+					],
+					"query": [
+						{
+							"key": "order_id",
+							"value": "11",
+							"description": "Filter by specific order ID"
+						}
+					]
+				},
+				"description": "Retrieves Order 11 which demonstrates split payment functionality with multiple payment records."
+			},
+			"response": []
+		},
+		{
+			"name": "GET Refunded Order (Order 15)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:8080/api/orders?order_id=15",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"orders"
+					],
+					"query": [
+						{
+							"key": "order_id",
+							"value": "15",
+							"description": "Filter by specific order ID"
+						}
+					]
+				},
+				"description": "Retrieves Order 15 which demonstrates a refunded order with negative payment amounts."
+			},
+			"response": []
+		}
+	]
+}

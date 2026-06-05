@@ -1,0 +1,9 @@
+vendor/
+.env
+writable/logs/*
+writable/cache/*
+writable/session/*
+writable/uploads/*
+*.log
+.DS_Store
+Thumbs.db
