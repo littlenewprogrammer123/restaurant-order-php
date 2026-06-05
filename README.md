@@ -1,88 +1,53 @@
-# Restaurant Order Management System
+# Restaurant Order Management System — PHP (CodeIgniter 4)
 
-A full-stack restaurant order management system built with PHP CodeIgniter 4, featuring a RESTful API for order management and an interactive cart frontend.
+## Assessment Task Answers
 
-## Tech Stack
+### Task 1: Data Analysis & Findings
 
-- **Backend**: PHP 8.1+, CodeIgniter 4
-- **Database**: MySQL 8+
-- **API**: RESTful JSON API (CI4 ResourceController)
-- **Frontend**: Bootstrap 5, Vanilla JavaScript
+**Order & Payment Findings:**
+- 11 orders total (Order IDs 10–20), all dated Oct 2025
+- Orders 11, 14, 16, 18, 19, 20 use split payments (Cash + Card combined)
+- Order 15 is fully Refunded — payment status = Refunded, balance remains outstanding
+- Order 19 is the highest value order (£72.13), paid via cash + card split
+- Order 14 is the most complex order — 8 line items, 2 payments, total £42.82
 
-## Features
+**Data Quality Findings:**
+- Row 40 is missing from order_items data (sequence jumps 39 → 41)
+- Several prices have 4–5 decimal places (e.g. 2.75655, 5.63982) — indicates floating point rounding issue in the source system, prices should be stored as DECIMAL(10,2)
+- Same item ordered twice in same order with different prices (Order 14: Item 1 at 2.75655 and 2.7556) — suggests dynamic pricing or a data entry error
+- Order_items prices do not always match menu item_sizes prices — actual charged price differs from menu price, system likely allows price overrides at point of sale
+- Tips and discounts only appear on some orders (Orders 12, 13, 18) — not consistently applied
 
-- REST API for order management with full CRUD support
-- Order listing with item details, payment info, and balance calculation
-- Interactive cart with real-time tax calculation
-- Rate limiting (60 req/min per IP)
-- Response caching (60s TTL)
-- Input validation and security best practices
+**Menu Structure Findings:**
+- 10 menu items across 2 menus (Food and Drinks) and 5 categories
+- Items 1, 6, 8 have size variants (Small/Large) with different prices
+- Items without size variants have a single fixed price
+- Menu structure is normalised across 3 tables: menus → categories → menu_items → item_sizes
 
-## Setup Instructions
+### Task 2: PHP API — Setup & Run
 
-### Prerequisites
-- PHP 8.1 or higher
+**Requirements:**
+- PHP 8.1+
+- MySQL 8+
 - Composer
-- MySQL 8.0 or higher
-- PHP extensions: intl, mbstring, json, mysqlnd
 
-### Installation
+**Installation:**
+```bash
+git clone https://github.com/YOUR_GITHUB_USERNAME/restaurant-order-php.git
+cd restaurant-order-php
+composer install
+cp .env.example .env
+# Edit .env with your MySQL credentials
+php spark migrate
+php spark db:seed MainSeeder
+php spark serve
+```
 
-1. **Create the project**:
-   ```bash
-   composer create-project codeigniter4/appstarter restaurant-api
-   ```
+**API Endpoints:**
+- `GET http://localhost:8080/api/orders` — All orders with items and payments
+- `GET http://localhost:8080/api/orders?order_id=10` — Single order by ID
 
-2. **Copy project files**:
-   Copy all files from this repository into the `restaurant-api` directory, replacing existing files where needed.
-
-3. **Configure environment**:
-   Copy `.env.example` to `.env` (or rename the existing `.env`) and update the database settings:
-   ```
-   database.default.hostname = localhost
-   database.default.database = restaurant_db
-   database.default.username = your_username
-   database.default.password = your_password
-   database.default.DBDriver = MySQLi
-   database.default.port = 3306
-   ```
-
-4. **Create the database**:
-   ```sql
-   CREATE DATABASE restaurant_db CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-   ```
-
-5. **Run migrations**:
-   ```bash
-   php spark migrate
-   ```
-
-6. **Seed the database**:
-   ```bash
-   php spark db:seed MainSeeder
-   ```
-
-7. **Start the development server**:
-   ```bash
-   php spark serve
-   ```
-
-### Access Points
-
-| Endpoint | Description |
-|----------|-------------|
-| `GET http://localhost:8080/api/orders` | List all orders |
-| `GET http://localhost:8080/api/orders?order_id=10` | Get specific order by query param |
-| `GET http://localhost:8080/api/orders/10` | Get specific order by URL param |
-| `GET http://localhost:8080/cart` | Interactive cart frontend |
-
-## API Documentation
-
-### GET /api/orders
-
-Returns all orders with items, payments, and balance information.
-
-**Response**:
+**Sample Response:**
 ```json
 {
   "status": "success",
@@ -91,9 +56,32 @@ Returns all orders with items, payments, and balance information.
       "order_id": 10,
       "order_date": "2025-10-01",
       "order_status": "Completed",
-      "items": [...],
+      "items": [
+        {
+          "order_item_id": 1,
+          "item_id": 2,
+          "item_name": "Item2",
+          "category": "Starters",
+          "menu": "Food",
+          "size": null,
+          "unit_price": 2.50,
+          "qty": 1,
+          "line_total": 2.50
+        }
+      ],
       "order_total": 9.25,
-      "payments": [...],
+      "payments": [
+        {
+          "payment_ref": "100",
+          "payment_date": "2025-10-01",
+          "amount_due": 9.25,
+          "tips": 0,
+          "discount": 0,
+          "total_paid": 9.25,
+          "payment_type": "Card",
+          "payment_status": "Completed"
+        }
+      ],
       "total_paid": 9.25,
       "balance_due": 0.00
     }
@@ -101,80 +89,27 @@ Returns all orders with items, payments, and balance information.
 }
 ```
 
-### GET /api/orders?order_id=X
+### Task 3: Cart — Setup & Run
 
-Returns a single order filtered by order_id.
+After running the server (`php spark serve`):
+- Open: `http://localhost:8080/cart`
+- Click any item card to add to cart
+- Use +/− buttons to change quantity
+- Totals update live with 12.5% tax shown separately
 
-**Error Responses**:
-- `400` - Invalid order_id (non-numeric)
-- `404` - Order not found
-- `429` - Rate limit exceeded
-- `500` - Internal server error
+**Tax Calculation:**
+Prices are tax-inclusive. Tax is extracted using:
+`tax = total × (12.5 / 112.5)`
 
-## Cart Frontend
-
-The cart page (`/cart`) provides an interactive ordering interface with:
-- 5 menu items with tax-inclusive pricing
-- Real-time quantity management (+/− controls)
-- Automatic tax calculation (12.5% inclusive)
-- Live subtotal, tax, and total display
-
-### Tax Calculation
-Prices are inclusive of 12.5% tax:
-```
-tax_amount = cart_total × (12.5 / 112.5)
-subtotal_excl_tax = cart_total − tax_amount
-```
-
-## Project Structure
-
-```
-app/
-├── Config/
-│   └── Routes.php
-├── Controllers/
-│   ├── Api/
-│   │   └── OrderController.php
-│   └── CartController.php
-├── Database/
-│   ├── Migrations/
-│   │   ├── 2025-01-01-000001_CreateMenusTable.php
-│   │   ├── 2025-01-01-000002_CreateCategoriesTable.php
-│   │   ├── 2025-01-01-000003_CreateMenuItemsTable.php
-│   │   ├── 2025-01-01-000004_CreateItemSizesTable.php
-│   │   ├── 2025-01-01-000005_CreateOrdersTable.php
-│   │   ├── 2025-01-01-000006_CreateOrderItemsTable.php
-│   │   └── 2025-01-01-000007_CreatePaymentsTable.php
-│   └── Seeds/
-│       ├── MainSeeder.php
-│       ├── MenuSeeder.php
-│       ├── OrderSeeder.php
-│       └── PaymentSeeder.php
-├── Models/
-│   ├── MenuItemModel.php
-│   ├── OrderItemModel.php
-│   ├── OrderModel.php
-│   └── PaymentModel.php
-└── Views/
-    └── cart/
-        └── index.php
-```
-
-## Security Features
-
+**Security implemented:**
+- Query builder only (no raw SQL)
 - Input validation and type casting
-- CI4 Query Builder (no raw SQL interpolation)
-- Rate limiting via CI4 Throttler
-- Environment-based configuration (no hardcoded credentials)
-- Proper HTTP status codes and error handling
+- Rate limiting (60 req/min per IP)
+- Try/catch with proper HTTP status codes
+- No credentials in codebase (.env only)
 
-## Performance Features
+**AI Assistance Used:**
+AI coding assistance was used for boilerplate generation (migrations, seeders, model scaffolding). All business logic (split payment handling, balance calculation, tax extraction, refund exclusion) was written and verified manually. The DB schema design and data analysis findings are original work.
 
-- Optimized JOIN queries (no N+1)
-- Database indexes on foreign keys
-- File-based response caching (60s TTL)
-- Cache invalidation on write operations
-
-## License
-
-This project is for assessment purposes.
+---
+**GitHub:** https://github.com/YOUR_GITHUB_USERNAME/restaurant-order-php
